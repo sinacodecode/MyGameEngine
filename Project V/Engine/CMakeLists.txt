@@ -29,7 +29,7 @@ PUBLIC
     include/Renderer/shader_s.h
     include/Renderer/stb_image.h
     include/Renderer/Transformations.h
-
+    include/Renderer/worleyNoise.h
     include/Scene/Scene.h
     include/Scene/SceneObject.h
 )

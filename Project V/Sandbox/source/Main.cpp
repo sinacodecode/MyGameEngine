@@ -23,7 +23,7 @@
 //#include "ConfigValues.h"
 #include <Core/InputFunctions.h>
 #include <Editor/Gui.h>
-
+#include <Renderer/worley>
 int main()
 {
     // glfw: initialize and configure
