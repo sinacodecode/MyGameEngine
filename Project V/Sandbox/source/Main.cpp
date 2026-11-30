@@ -24,6 +24,8 @@
 #include <Core/InputFunctions.h>
 #include <Editor/Gui.h>
 
+#include <Renderer/frameBuffer.h>
+
 int main()
 {
     // glfw: initialize and configure
@@ -36,8 +38,6 @@ int main()
 #ifdef __APPLE__
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
-
-
 
     // glfw window creation
     // --------------------
@@ -111,7 +111,7 @@ int main()
     Gui gui{window};
 
     Renderer renderer{ std::move(mainScene), shaders };
-
+    FrameBuffer a;
     while (!glfwWindowShouldClose(window))
     {
 
@@ -137,6 +137,8 @@ int main()
         renderer.render();
 
         gui.renderWindow();
+
+
 
         glfwSwapBuffers(window);
         glfwPollEvents();
