@@ -1,24 +1,39 @@
-#pragma once
-class FrameBuffer
-{
-public:
-	FrameBuffer()
-	{
-		setFrameBuffer();
-		makeFrameBuffer();
-	}
-	FrameBuffer(GLsizei size, GLuint id)
-		:m_size{size}, m_id{id}
-	{
-		makeFrameBuffer();
-	}
-	~FrameBuffer();
-private:
-	void makeFrameBuffer();
-	void setFrameBuffer();
-	void addTextureAttachment() const;
-	void addRenderBufferAttachment() const;
+#ifndef FRAMEBUFFER_H
+#define FRAMEBUFFER_H
+#include <Core/ConfigValues.h>
 
-	GLsizei m_size{};
-	GLuint m_id{};
-};
+namespace FrameBuffer
+{
+	class FrameBuffer
+	{
+	public:
+		FrameBuffer()
+		{
+			setFrameBuffer();
+			makeFrameBuffer();
+		}
+		FrameBuffer(GLsizei size, GLuint id)
+			:m_size{ size }, m_id{ id }
+		{
+			makeFrameBuffer();
+		}
+		~FrameBuffer();
+		void attachTexture() const;
+		void attachRenderBuffer() const;
+
+	private:
+		void makeFrameBuffer();
+		void setFrameBuffer();
+
+		GLsizei m_size{};
+		GLuint m_id{};
+	};
+
+	GLuint createTexture();
+
+	GLuint createRenderBufferObject();
+
+	void setPlane();
+}
+
+#endif

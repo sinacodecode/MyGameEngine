@@ -26,6 +26,8 @@
 
 #include <Renderer/frameBuffer.h>
 
+
+
 int main()
 {
     // glfw: initialize and configure
@@ -111,7 +113,11 @@ int main()
     Gui gui{window};
 
     Renderer renderer{ std::move(mainScene), shaders };
-    FrameBuffer a;
+
+    FrameBuffer::FrameBuffer fb1;
+    fb1.attachTexture();
+    fb1.attachRenderBuffer();
+
     while (!glfwWindowShouldClose(window))
     {
 
