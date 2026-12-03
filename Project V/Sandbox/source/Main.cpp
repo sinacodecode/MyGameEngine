@@ -23,7 +23,12 @@
 //#include "ConfigValues.h"
 #include <Core/InputFunctions.h>
 #include <Editor/Gui.h>
-#include <Renderer/worley>
+
+#include <Renderer/worleyNoise.h>
+#include <Renderer/frameBuffer.h>
+
+
+
 int main()
 {
     // glfw: initialize and configure
@@ -36,8 +41,6 @@ int main()
 #ifdef __APPLE__
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
-
-
 
     // glfw window creation
     // --------------------
@@ -112,6 +115,10 @@ int main()
 
     Renderer renderer{ std::move(mainScene), shaders };
 
+    FrameBuffer::FrameBuffer fb1;
+    fb1.attachTexture();
+    fb1.attachRenderBuffer();
+
     while (!glfwWindowShouldClose(window))
     {
 
@@ -137,6 +144,8 @@ int main()
         renderer.render();
 
         gui.renderWindow();
+
+
 
         glfwSwapBuffers(window);
         glfwPollEvents();
