@@ -18,15 +18,17 @@ namespace FrameBuffer
 			makeFrameBuffer();
 		}
 		~FrameBuffer();
-		void attachTexture() const;
+		void attachTexture();
 		void attachRenderBuffer() const;
 
+		GLsizei m_size{};
+		GLuint m_id{};
+		GLuint m_textureAttachment{};
 	private:
 		void makeFrameBuffer();
 		void setFrameBuffer();
 
-		GLsizei m_size{};
-		GLuint m_id{};
+
 	};
 
 	GLuint createTexture();

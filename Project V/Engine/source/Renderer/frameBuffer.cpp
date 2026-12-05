@@ -8,7 +8,6 @@ void FrameBuffer::FrameBuffer::makeFrameBuffer()
 {
 	glGenFramebuffers(1, &m_id);
 	glBindFramebuffer(GL_FRAMEBUFFER, m_id);
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{
@@ -18,6 +17,8 @@ void FrameBuffer::FrameBuffer::makeFrameBuffer()
 	{
 		std::cout << "FRAME BUFFER IS COMPLETE\n";
 	}
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 void FrameBuffer::FrameBuffer::setFrameBuffer()
@@ -25,9 +26,10 @@ void FrameBuffer::FrameBuffer::setFrameBuffer()
 	m_size = 1;
 }
 
-void FrameBuffer::FrameBuffer::attachTexture() const
+void FrameBuffer::FrameBuffer::attachTexture()
 {
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, createTexture(), 0);
+	m_textureAttachment = createTexture() ;
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_textureAttachment, 0);
 }
 
 void FrameBuffer::FrameBuffer::attachRenderBuffer() const
