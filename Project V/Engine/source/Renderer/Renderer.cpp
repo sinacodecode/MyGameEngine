@@ -12,6 +12,8 @@ void Renderer::render()
 
     clearBuffers();
 
+    glDisable(GL_STENCIL_TEST);
+
     updateScene();
     renderOpaqueObjects();
     renderOutlinedObject();
@@ -52,8 +54,8 @@ void Renderer::updateScene()
 
 void Renderer::renderOpaqueObjects()
 {
-
-
+    glEnable(GL_DEPTH_TEST);
+    std::cout << "Rendering " << m_scene->getSceneObjects().size() << " objects." << std::endl;
     for (auto& object : m_scene->getSceneObjects())
     {
         if (object->m_isTransparent)
@@ -113,6 +115,7 @@ void Renderer::renderOpaqueObjects()
 
 void Renderer::renderOutlinedObject()
 {
+    glEnable(GL_STENCIL_TEST);
     if (Rendering::selectedObject >= m_scene->getSceneObjects().size() && Rendering::selectedObject >= m_scene->getSceneObjects().size())
         return;
     
@@ -143,7 +146,7 @@ void Renderer::renderOutlinedObject()
 
 void Renderer::renderTransparentObjects()
 {
-    
+    glEnable(GL_DEPTH_TEST);
     std::vector<Object*> transparentObjects{};
     for (auto& object : m_scene->getSceneObjects())
     {

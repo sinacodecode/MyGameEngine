@@ -58,7 +58,6 @@ void Gui::objectsMenu(const Renderer& renderer)
     static char stringBuffer[32 * 16];
     char* currentBufferPos = stringBuffer;
     std::size_t i = 0;
-    std::cout << renderer.getScene()->getSceneObjects().size() << '\n';
     for (const auto& Object : renderer.getScene()->getSceneObjects())
     {
         auto x = Object->m_ID;

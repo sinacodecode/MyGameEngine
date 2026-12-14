@@ -74,7 +74,10 @@ int main()
     // -----------------------------
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_STENCIL_TEST);
+    glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
     glDepthMask(GL_TRUE);
+
     glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
     glEnable(GL_BLEND);
@@ -85,6 +88,10 @@ int main()
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/modelLoader.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/outLine.vs", "../../Resources/outLine.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleGrayscale.fs"));
+
+    shaders[3]->use();
+    shaders[3]->setInt("screenTexture", 0);
 
     Model ourModel{ std::string("../../Resources/Models/Backpack/Backpack.obj"), 0};
     Model roomModel{ std::string("../../Resources/Models/Room/Room.obj"), 0};
@@ -139,10 +146,11 @@ int main()
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
 
-    FrameBuffer::FrameBuffer fb1;
-    fb1.attachTexture();
-    fb1.attachRenderBuffer();
-
+    auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
+    
+    
+    fb1->init();
+    glDisable(GL_STENCIL_TEST);
     while (!glfwWindowShouldClose(window))
     {
 
@@ -158,7 +166,7 @@ int main()
 
         InputFunctions::processInput(window);
 
-        glBindFramebuffer(GL_FRAMEBUFFER, fb1.m_id);
+        glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
         glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
@@ -171,16 +179,17 @@ int main()
         gui.renderWindow();
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        //glDisable(GL_STENCIL_TEST);
         glDisable(GL_DEPTH_TEST); // disable depth test so screen-space quad isn't discarded due to depth test.
         // clear all relevant buffers
-        glClearColor(1.0f, 1.0f, 1.0f, 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
+        glClearColor(glm::sin((glfwGetTime()/2)+1)+0.5f, glm::sin((glfwGetTime() / 2) + 1) -0.2f, glm::sin((glfwGetTime() / 2) + 1), 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
         glClear(GL_COLOR_BUFFER_BIT);
 
-        shaders[1]->use();
+        shaders[3]->use();
         glBindVertexArray(quadVAO);
-        glBindTexture(GL_TEXTURE_2D, fb1.m_textureAttachment);	// use the color attachment texture as the texture of the quad plane
+        glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());	// use the color attachment texture as the texture of the quad plane
         glDrawArrays(GL_TRIANGLES, 0, 6);
-
+        
         glfwSwapBuffers(window);
         glfwPollEvents();
     }

@@ -8,6 +8,16 @@ void FrameBuffer::FrameBuffer::makeFrameBuffer()
 {
 	glGenFramebuffers(1, &m_id);
 	glBindFramebuffer(GL_FRAMEBUFFER, m_id);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void FrameBuffer::FrameBuffer::init()
+{
+	glBindFramebuffer(GL_FRAMEBUFFER, m_id);
+
+
+	attachTexture();
+	attachRenderBuffer();
 
 	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 	{
@@ -21,27 +31,21 @@ void FrameBuffer::FrameBuffer::makeFrameBuffer()
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void FrameBuffer::FrameBuffer::setFrameBuffer()
-{
-	m_size = 1;
-}
-
 void FrameBuffer::FrameBuffer::attachTexture()
 {
 	m_textureAttachment = createTexture() ;
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_textureAttachment, 0);
+	if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+		std::cout << "Framebuffer is not complete!" << std::endl;
+	}
 }
 
-void FrameBuffer::FrameBuffer::attachRenderBuffer() const
+void FrameBuffer::FrameBuffer::attachRenderBuffer()
 {
-	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, createRenderBufferObject());
+	
+	m_rbo = std::make_unique<RenderBuffer>(Rendering::SCR_WIDTH, Rendering::SCR_HEIGHT);
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_rbo->getID());
 }
-
-FrameBuffer::FrameBuffer::~FrameBuffer()
-{
-	glDeleteFramebuffers(m_size, &m_id);
-}
-
 
 GLuint FrameBuffer::createTexture()
 {
@@ -49,7 +53,7 @@ GLuint FrameBuffer::createTexture()
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Rendering::SCR_WIDTH, Rendering::SCR_HEIGHT, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, Rendering::SCR_WIDTH, Rendering::SCR_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -58,16 +62,6 @@ GLuint FrameBuffer::createTexture()
 	return texture;
 }
 
-GLuint FrameBuffer::createRenderBufferObject()
-{
-	GLuint rbo;
-	glGenRenderbuffers(1, &rbo);
-
-	glBindRenderbuffer(GL_RENDERBUFFER, rbo);
-	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, Rendering::SCR_WIDTH, Rendering::SCR_HEIGHT);
-	glBindRenderbuffer(GL_RENDERBUFFER, 0);
-	return rbo;
-}
 void FrameBuffer::setPlane()
 {
 	float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.

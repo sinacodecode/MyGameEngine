@@ -12,6 +12,7 @@ PRIVATE
     source/Renderer/shader_s.cpp
     source/Renderer/texture_loader.cpp
     source/Renderer/frameBuffer.cpp
+    source/Renderer/renderBuffer.cpp
     source/Scene/SceneObject.cpp
 
 
@@ -31,6 +32,7 @@ PUBLIC
     include/Renderer/stb_image.h
     include/Renderer/Transformations.h
     include/Renderer/frameBuffer.h
+    include/Renderer/renderBuffer.h
     include/Renderer/worleyNoise.h
     include/Scene/Scene.h
     include/Scene/SceneObject.h
