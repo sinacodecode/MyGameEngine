@@ -13,6 +13,7 @@ PRIVATE
     source/Renderer/texture_loader.cpp
     source/Renderer/frameBuffer.cpp
     source/Renderer/renderBuffer.cpp
+    source/Renderer/Primitives.cpp
     source/Scene/SceneObject.cpp
 
 
@@ -34,6 +35,8 @@ PUBLIC
     include/Renderer/frameBuffer.h
     include/Renderer/renderBuffer.h
     include/Renderer/worleyNoise.h
+    include/Renderer/Primitives.h
+    include/Renderer/Geometry.h
     include/Scene/Scene.h
     include/Scene/SceneObject.h
 )

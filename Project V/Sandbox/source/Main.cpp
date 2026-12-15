@@ -176,10 +176,10 @@ int main()
 
         renderer.render();
 
-        gui.renderWindow();
+
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        //glDisable(GL_STENCIL_TEST);
+        glDisable(GL_STENCIL_TEST);
         glDisable(GL_DEPTH_TEST); // disable depth test so screen-space quad isn't discarded due to depth test.
         // clear all relevant buffers
         glClearColor(glm::sin((glfwGetTime()/2)+1)+0.5f, glm::sin((glfwGetTime() / 2) + 1) -0.2f, glm::sin((glfwGetTime() / 2) + 1), 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
@@ -189,7 +189,9 @@ int main()
         glBindVertexArray(quadVAO);
         glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());	// use the color attachment texture as the texture of the quad plane
         glDrawArrays(GL_TRIANGLES, 0, 6);
-        
+
+        gui.renderWindow();
+
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
