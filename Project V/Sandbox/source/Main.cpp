@@ -26,7 +26,8 @@
 
 #include <Renderer/worleyNoise.h>
 #include <Renderer/frameBuffer.h>
-
+#include <Renderer/Primitives.h>
+#include <Renderer/Geometry.h>
 
 
 int main()
@@ -88,7 +89,7 @@ int main()
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/modelLoader.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/outLine.vs", "../../Resources/outLine.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleGrayscale.fs"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleSharpness.fs"));
 
     shaders[3]->use();
     shaders[3]->setInt("screenTexture", 0);
@@ -122,33 +123,10 @@ int main()
 
     Renderer renderer{ std::move(mainScene), shaders };
 
-
-
-    float quadVertices[] = { // vertex attributes for a quad that fills the entire screen in Normalized Device Coordinates.
-        // positions   // texCoords
-        -1.0f,  1.0f,  0.0f, 1.0f,
-        -1.0f, -1.0f,  0.0f, 0.0f,
-         1.0f, -1.0f,  1.0f, 0.0f,
-
-        -1.0f,  1.0f,  0.0f, 1.0f,
-         1.0f, -1.0f,  1.0f, 0.0f,
-         1.0f,  1.0f,  1.0f, 1.0f
-    };
-
-    unsigned int quadVAO, quadVBO;
-    glGenVertexArrays(1, &quadVAO);
-    glGenBuffers(1, &quadVBO);
-    glBindVertexArray(quadVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), &quadVertices, GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    auto quad{ Geometry::init(Primitives::quad) };
 
     auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
-    
-    
+
     fb1->init();
     glDisable(GL_STENCIL_TEST);
     while (!glfwWindowShouldClose(window))
@@ -186,7 +164,7 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT);
 
         shaders[3]->use();
-        glBindVertexArray(quadVAO);
+        glBindVertexArray(*quad);
         glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());	// use the color attachment texture as the texture of the quad plane
         glDrawArrays(GL_TRIANGLES, 0, 6);
 

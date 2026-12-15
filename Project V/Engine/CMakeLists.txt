@@ -37,6 +37,7 @@ PUBLIC
     include/Renderer/worleyNoise.h
     include/Renderer/Primitives.h
     include/Renderer/Geometry.h
+    include/Renderer/cubeMap.h
     include/Scene/Scene.h
     include/Scene/SceneObject.h
 )
