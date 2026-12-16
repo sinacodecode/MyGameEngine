@@ -32,8 +32,6 @@
 
 int main()
 {
-    // glfw: initialize and configure
-    // ------------------------------
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -43,8 +41,6 @@ int main()
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-    // glfw window creation
-    // --------------------
     GLFWwindow* window = glfwCreateWindow(Rendering::SCR_WIDTH, Rendering::SCR_HEIGHT, "MyGameEngine", nullptr, nullptr);
     if (window == nullptr)
     {
@@ -60,19 +56,15 @@ int main()
     glfwSetScrollCallback(window, InputFunctions::scroll_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
-    // glad: load all OpenGL function pointers
-    // ---------------------------------------
+
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
     {
         std::cout << "Failed to initialize GLAD" << '\n';
         return -1;
     }
 
-    // tell stb_image.h to flip loaded texture's on the y-axis (before loading model).
     stbi_set_flip_vertically_on_load(0);
 
-    // configure global opengl state
-    // -----------------------------
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_STENCIL_TEST);
     glEnable(GL_CULL_FACE);
@@ -158,14 +150,13 @@ int main()
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_STENCIL_TEST);
-        glDisable(GL_DEPTH_TEST); // disable depth test so screen-space quad isn't discarded due to depth test.
-        // clear all relevant buffers
+        glDisable(GL_DEPTH_TEST);
         glClearColor(glm::sin((glfwGetTime()/2)+1)+0.5f, glm::sin((glfwGetTime() / 2) + 1) -0.2f, glm::sin((glfwGetTime() / 2) + 1), 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
         glClear(GL_COLOR_BUFFER_BIT);
 
         shaders[3]->use();
         glBindVertexArray(*quad);
-        glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());	// use the color attachment texture as the texture of the quad plane
+        glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
         gui.renderWindow();
