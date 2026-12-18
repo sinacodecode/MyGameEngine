@@ -7,8 +7,8 @@
 
 void Renderer::render()
 {
-    projection = glm::perspective(glm::radians(m_scene->getSceneCamera().Zoom), (float)Rendering::SCR_WIDTH / (float)Rendering::SCR_HEIGHT, 0.1f, 100.0f);
-    view = m_scene->getSceneCamera().GetViewMatrix();
+    m_projection = glm::perspective(glm::radians(m_scene->getSceneCamera().Zoom), (float)Rendering::SCR_WIDTH / (float)Rendering::SCR_HEIGHT, 0.1f, 100.0f);
+    m_view = m_scene->getSceneCamera().GetViewMatrix();
 
     clearBuffers();
 
@@ -80,8 +80,8 @@ void Renderer::renderOpaqueObjects()
         else
             glStencilFunc(GL_ALWAYS, 0, 0xFF);
 
-        shader.setMat4("projection", projection);
-        shader.setMat4("view", view);
+        shader.setMat4("projection", m_projection);
+        shader.setMat4("view", m_view);
         shader.setMat4("model", model);
 
         int pointLightIndex{ 0 };
@@ -134,8 +134,8 @@ void Renderer::renderOutlinedObject()
     Transformations::rotateEuler(outlineModel, m_scene->getSceneObjects()[Rendering::selectedObject]->m_rotationZ, glm::vec3(0.0f, 0.0f, 1.0f));
     Transformations::scale(outlineModel, glm::vec3(Shaders::outlineScale));
 
-    m_shaders[1]->setMat4("projection", projection);
-    m_shaders[1]->setMat4("view", view);
+    m_shaders[1]->setMat4("projection", m_projection);
+    m_shaders[1]->setMat4("view", m_view);
     m_shaders[1]->setMat4("model", outlineModel);
 
     m_scene->getSceneObjects()[Rendering::selectedObject]->getObjectModel().Draw(*m_shaders[1]);
@@ -187,8 +187,8 @@ void Renderer::renderTransparentObjects()
         else
             glStencilFunc(GL_ALWAYS, 0, 0xFF);
 
-        shader.setMat4("projection", projection);
-        shader.setMat4("view", view);
+        shader.setMat4("projection", m_projection);
+        shader.setMat4("view", m_view);
         shader.setMat4("model", model);
 
         int pointLightIndex{ 0 };

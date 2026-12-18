@@ -7,7 +7,7 @@
 #include <glad/glad.h>
 #include <stb_image.h>
 
-class CubeMap
+namespace CubeMap
 {
 	std::unique_ptr<GLuint> makeCubeMap(std::vector<std::string> textures_faces)
 	{
@@ -18,13 +18,23 @@ class CubeMap
 
 		int width, height, nrChannels;
 		unsigned char* data;
-		for (unsigned int i = 0; i < textures_faces.size(); i++)
+		int index=0;
+		for (std::string i: textures_faces)
 		{
-			data = stbi_load(textures_faces[i].c_str(), &width, &height, &nrChannels, 0);
+			if (i.empty())
+			{
+				std::cout << "ERROR: makeCubeMap(std::vector<std::string> textures_faces) is empty\n";
+			}
+			data = stbi_load(i.c_str(), &width, &height, &nrChannels, 0);
+			if (width != height)
+				std::cerr << "face " << i << " is " << width << "x" << height
+				<< " — cubemap faces must be square\n";
 			glTexImage2D(
-				GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
+				GL_TEXTURE_CUBE_MAP_POSITIVE_X + index,
 				0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data
 			);
+		
+			index++;
 		}
 
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

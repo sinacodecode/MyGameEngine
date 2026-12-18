@@ -24,11 +24,14 @@
 #include <Core/InputFunctions.h>
 #include <Editor/Gui.h>
 
+#include <filesystem>
+
+
 #include <Renderer/worleyNoise.h>
 #include <Renderer/frameBuffer.h>
 #include <Renderer/Primitives.h>
 #include <Renderer/Geometry.h>
-
+#include <Renderer/CubeMap.h>
 
 int main()
 {
@@ -82,9 +85,12 @@ int main()
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/outLine.vs", "../../Resources/outLine.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleSharpness.fs"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBox.vs", "../../Resources/skyBox.fs"));
 
     shaders[3]->use();
     shaders[3]->setInt("screenTexture", 0);
+    shaders[4]->use();
+    shaders[4]->setInt("skybox", 0);
 
     Model ourModel{ std::string("../../Resources/Models/Backpack/Backpack.obj"), 0};
     Model roomModel{ std::string("../../Resources/Models/Room/Room.obj"), 0};
@@ -115,7 +121,21 @@ int main()
 
     Renderer renderer{ std::move(mainScene), shaders };
 
-    auto quad{ Geometry::init(Primitives::quad) };
+    auto quad{ Geometry::init(Primitives::quad, {2,2})};
+    auto sky{ Geometry::init(Primitives::skyBox,{3}) };
+
+    std::vector<std::string> faces
+    {
+             ("../../Resources/skyBox/1/right.jpg"),
+             ("../../Resources/skyBox/1/left.jpg"),
+             ("../../Resources/skyBox/1/top.jpg"),
+             ("../../Resources/skyBox/1/bottom.jpg"),
+             ("../../Resources/skyBox/1/front.jpg"),
+             ("../../Resources/skyBox/1/back.jpg")
+    };
+    std::unique_ptr<GLuint> cubemapTexture = CubeMap::makeCubeMap(faces);
+
+
 
     auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
 
@@ -137,6 +157,7 @@ int main()
         InputFunctions::processInput(window);
 
         glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
+
         glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
@@ -148,11 +169,31 @@ int main()
 
 
 
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LEQUAL);
+        glDepthMask(GL_FALSE);
+
+        const glm::mat4 cameraView =
+            renderer.getScene()->getSceneCamera().GetViewMatrix();
+        const glm::mat4 skyView = glm::mat4(glm::mat3(cameraView));
+        shaders[4]->use();
+        //renderer.setViewMat(glm::mat4(glm::mat3(renderer.getScene()->getSceneCamera().GetViewMatrix()))); // remove translation from the view matrix
+        shaders[4]->setMat4("view", skyView);
+        shaders[4]->setMat4("projection", renderer.getProjectionMat());
+        // skybox cube
+        glBindVertexArray(*sky);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, *cubemapTexture);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
+        glBindVertexArray(0);
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LESS);
+
+
+
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glDisable(GL_STENCIL_TEST);
         glDisable(GL_DEPTH_TEST);
-        glClearColor(glm::sin((glfwGetTime()/2)+1)+0.5f, glm::sin((glfwGetTime() / 2) + 1) -0.2f, glm::sin((glfwGetTime() / 2) + 1), 1.0f); // set clear color to white (not really necessary actually, since we won't be able to see behind the quad anyways)
-        glClear(GL_COLOR_BUFFER_BIT);
 
         shaders[3]->use();
         glBindVertexArray(*quad);
