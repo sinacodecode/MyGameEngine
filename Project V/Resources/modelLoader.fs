@@ -58,13 +58,14 @@ uniform SpotLight spotLight;
 in vec2 TexCoords;
 in vec3 Normal;
 in vec3 FragPos;
+in vec3 Position;
 
 uniform vec3 viewPos;
 
 uniform bool hasSpotLight;
 uniform bool hasPointLights;
 uniform bool hasDirLight;
-
+uniform samplerCube skybox;
 
 vec4 calcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
 {
@@ -166,4 +167,8 @@ void main()
     if(alpha < 0.1)
         discard;
     FragColor = vec4(result);
+
+    vec3 I = normalize(Position - cameraPos);
+    vec3 R = reflect(I, normalize(Normal));
+    FragColor = vec4(texture(skybox, R).rgb, 1.0);
 }

@@ -91,7 +91,8 @@ int main()
     shaders[3]->setInt("screenTexture", 0);
     shaders[4]->use();
     shaders[4]->setInt("skybox", 0);
-
+    shaders[0]->use();
+    shaders[0]->setInt("skybox", 0);
     Model ourModel{ std::string("../../Resources/Models/Backpack/Backpack.obj"), 0};
     Model roomModel{ std::string("../../Resources/Models/Room/Room.obj"), 0};
 
