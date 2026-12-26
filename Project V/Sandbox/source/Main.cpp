@@ -95,6 +95,8 @@ int main()
     shaders[0]->use();
     shaders[0]->setInt("skybox", 0);
 
+
+
     Model ourModel{ std::string("../../Resources/Models/Backpack/Backpack.obj"), 0};
     Model roomModel{ std::string("../../Resources/Models/Room/Room.obj"), 0};
 
@@ -126,6 +128,10 @@ int main()
 
     auto quad{ Geometry::init(Primitives::quad, {2,2})};
     auto sky{ Geometry::init(Primitives::skyBox,{3}) };
+
+    shaders[0]->use();
+    shaders[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
+    shaders[5]->setInt("skybox", 0);
 
     std::vector<std::string> faces
     {
@@ -169,7 +175,8 @@ int main()
         gui.renderScene(renderer);
 
         renderer.render();
-
+        shaders[5]->use();
+        shaders[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
 
 
         glEnable(GL_DEPTH_TEST);
