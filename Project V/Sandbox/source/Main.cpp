@@ -86,6 +86,7 @@ int main()
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleSharpness.fs"));
     shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBox.vs", "../../Resources/skyBox.fs"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBoxReflection.vs", "../../Resources/skyBoxReflection.fs"));
 
     shaders[3]->use();
     shaders[3]->setInt("screenTexture", 0);
@@ -93,6 +94,7 @@ int main()
     shaders[4]->setInt("skybox", 0);
     shaders[0]->use();
     shaders[0]->setInt("skybox", 0);
+
     Model ourModel{ std::string("../../Resources/Models/Backpack/Backpack.obj"), 0};
     Model roomModel{ std::string("../../Resources/Models/Room/Room.obj"), 0};
 
@@ -138,9 +140,9 @@ int main()
 
 
 
-    auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
+    //auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
 
-    fb1->init();
+    //fb1->init();
     glDisable(GL_STENCIL_TEST);
     while (!glfwWindowShouldClose(window))
     {
@@ -157,7 +159,7 @@ int main()
 
         InputFunctions::processInput(window);
 
-        glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
+        //glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
 
         glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -181,6 +183,7 @@ int main()
         //renderer.setViewMat(glm::mat4(glm::mat3(renderer.getScene()->getSceneCamera().GetViewMatrix()))); // remove translation from the view matrix
         shaders[4]->setMat4("view", skyView);
         shaders[4]->setMat4("projection", renderer.getProjectionMat());
+
         // skybox cube
         glBindVertexArray(*sky);
         glActiveTexture(GL_TEXTURE0);
@@ -196,10 +199,10 @@ int main()
         glDisable(GL_STENCIL_TEST);
         glDisable(GL_DEPTH_TEST);
 
-        shaders[3]->use();
-        glBindVertexArray(*quad);
-        glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());
-        glDrawArrays(GL_TRIANGLES, 0, 6);
+        //shaders[3]->use();
+        //glBindVertexArray(*quad);
+        //glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());
+        //glDrawArrays(GL_TRIANGLES, 0, 6);
 
         gui.renderWindow();
 

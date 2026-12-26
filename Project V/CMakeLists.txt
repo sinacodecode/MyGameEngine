@@ -50,13 +50,11 @@ target_link_libraries(Editor PUBLIC ProjectWarnings)
 target_link_libraries(Sandbox PUBLIC ProjectWarnings)
 
 function(copy_resources TARGET)
-
     add_custom_command(TARGET ${TARGET} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/Resources
-        $<TARGET_FILE_DIR:${TARGET}>/Resources
+        "${CMAKE_SOURCE_DIR}/Resources"
+        "$<TARGET_FILE_DIR:${TARGET}>/../../Resources"
     )
-
 endfunction()
 
 # Enable message about build configuration

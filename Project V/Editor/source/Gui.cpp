@@ -142,7 +142,7 @@ void Gui::objectsMenu(const Renderer& renderer)
 
         if (ImGui::Button("AddBackpack"))
         {
-            renderer.getScene()->pushObject(std::make_unique<Object>(std::make_unique<Model>("../../Resources/Models/Backpack/Backpack.obj", 0), renderer.getScene()->m_nextID++, "Backpack"));
+            renderer.getScene()->pushObject(std::make_unique<Object>(std::make_unique<Model>("../../Resources/Models/Backpack/Backpack.obj", 5), renderer.getScene()->m_nextID++, "Backpack"));
         }
 
         if (ImGui::Button("AddGrass"))
