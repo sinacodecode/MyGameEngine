@@ -55,14 +55,14 @@ void Renderer::updateScene()
 void Renderer::renderOpaqueObjects()
 {
     glEnable(GL_DEPTH_TEST);
-    std::cout << "Rendering " << m_scene->getSceneObjects().size() << " objects." << std::endl;
     for (auto& object : m_scene->getSceneObjects())
     {
         if (object->m_isTransparent)
             continue;
-        Shader& shader = *m_shaders[object->getObjectModel().m_shaderID];
+        //Shader& shader = *m_shaders[object->getObjectModel().m_shaderID];
+        Shader& shader = *m_scene->getShaders()[object->getObjectModel().m_shaderID];
         shader.use();
-
+        
         glm::mat4 model = glm::mat4(1.0f);
         Transformations::translate(model, object->m_pos);
         //Transformations::rotateEuler(model, object->m_rotation, object->m_rotationAxis);
@@ -125,7 +125,8 @@ void Renderer::renderOutlinedObject()
     glStencilMask(0x00);
     glDisable(GL_DEPTH_TEST);
     
-    m_shaders[1]->use();
+    //m_shaders[1]->use();
+    m_scene->getShaders()[1]->use();
 
     glm::mat4 outlineModel(1.0f);
     Transformations::translate(outlineModel, m_scene->getSceneObjects()[Rendering::selectedObject]->m_pos);
@@ -134,11 +135,11 @@ void Renderer::renderOutlinedObject()
     Transformations::rotateEuler(outlineModel, m_scene->getSceneObjects()[Rendering::selectedObject]->m_rotationZ, glm::vec3(0.0f, 0.0f, 1.0f));
     Transformations::scale(outlineModel, glm::vec3(Shaders::outlineScale));
 
-    m_shaders[1]->setMat4("projection", m_projection);
-    m_shaders[1]->setMat4("view", m_view);
-    m_shaders[1]->setMat4("model", outlineModel);
+    m_scene->getShaders()[1]->setMat4("projection", m_projection);
+    m_scene->getShaders()[1]->setMat4("view", m_view);
+    m_scene->getShaders()[1]->setMat4("model", outlineModel);
 
-    m_scene->getSceneObjects()[Rendering::selectedObject]->getObjectModel().Draw(*m_shaders[1]);
+    m_scene->getSceneObjects()[Rendering::selectedObject]->getObjectModel().Draw(*m_scene->getShaders()[1]);
 
     glStencilMask(0xFF);
     glEnable(GL_DEPTH_TEST);
@@ -170,7 +171,7 @@ void Renderer::renderTransparentObjects()
     }
     for (auto& object : transparentObjects)
     {
-        Shader& shader = *m_shaders[object->getObjectModel().m_shaderID];
+        Shader& shader = *m_scene->getShaders()[object->getObjectModel().m_shaderID];
         shader.use();
 
         glm::mat4 model = glm::mat4(1.0f);

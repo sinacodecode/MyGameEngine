@@ -23,10 +23,12 @@ std::string compileShaderWithMacros(const Light::LightVariant& light, const std:
 class Shader
 {
 public:
+    std::string m_name{};
     unsigned int ID;
     // constructor generates the shader on the fly
     // ------------------------------------------------------------------------
-    Shader(const char* vertexPath, const char* fragmentPath)
+    Shader(const char* vertexPath, const char* fragmentPath, std::string name="null")
+        :m_name{name}
     {
         // 1. retrieve the vertex/fragment source code from filePath
         //std::string vertexCode;

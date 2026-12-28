@@ -9,8 +9,8 @@
 class Scene
 {
 public:
-	Scene(Camera& camera, std::vector<std::unique_ptr<Object>> objects, std::vector< std::unique_ptr<Light::LightVariant>> lights)
-		:m_camera{camera},m_objects {std::move(objects)}, m_lights{std::move(lights)}
+	Scene(Camera& camera, std::vector<std::unique_ptr<Object>> objects, std::vector< std::unique_ptr<Light::LightVariant>> lights, std::vector<std::unique_ptr<Shader>> shaders)
+		:m_camera{ camera }, m_objects{ std::move(objects) }, m_lights{ std::move(lights) }, m_shaders{ std::move(shaders) }
 	{
 	}
 	Scene(Scene&) = delete;
@@ -24,7 +24,6 @@ public:
 	{
 		if(!m_objects.empty())
 			m_objects.pop_back();
-		std::cout << m_objects.size() << " objects left in scene\n";
 	}
 
 	void pushLight(std::unique_ptr<Light::LightVariant> light)
@@ -32,7 +31,6 @@ public:
 		if (light->index() == 0)
 		{
 			m_pointLightCount++;
-			std::cout << "Point light added. Remaining point lights: " << m_pointLightCount << '\n';
 		}
 		m_lights.emplace_back(std::move(light));
 	}
@@ -40,9 +38,24 @@ public:
 	{
 		if (!m_lights.empty())
 			m_lights.pop_back();
-		std::cout << m_lights.size() << " objects left in scene\n";
 	}
 
+	void pushShader(std::unique_ptr<Shader> shader)
+	{
+		m_shaders.emplace_back(std::move(shader));
+	}
+
+	void popShader()
+	{
+		if (!m_shaders.empty())
+			m_shaders.pop_back();
+	}
+
+	void removeShaderAt(size_t index)
+	{
+		if (index < m_shaders.size())
+			m_shaders.erase(m_shaders.begin() + static_cast<std::vector<std::unique_ptr<Shader>>::difference_type>(index));
+	}
 
 	void removeObjectAt(size_t index)
 	{
@@ -56,11 +69,14 @@ public:
 		if (m_lights.at(index)->index() == 0)
 		{
 			m_pointLightCount--;
-			std::cout << "Point light removed. Remaining point lights: " << m_pointLightCount << '\n';
 		}
 		m_lights.erase(m_lights.begin() + static_cast<std::vector<std::unique_ptr<Light::LightVariant>>::difference_type>(index));
 	}
 
+	const std::vector<std::unique_ptr<Shader>>& getShaders() const
+	{
+		return m_shaders;
+	}
 
 	int m_nextID{};
 	int m_pointLightCount{};
@@ -70,6 +86,7 @@ public:
 private:
 	std::vector<std::unique_ptr<Object>> m_objects{};
 	std::vector<std::unique_ptr<Light::LightVariant>> m_lights{};
+	std::vector<std::unique_ptr<Shader>> m_shaders{};
 	Camera& m_camera;
 
 };

@@ -25,7 +25,7 @@ public:
     {
     }
 
-    [[nodiscard]] const Model& getObjectModel() const
+    [[nodiscard]] Model& getObjectModel() const
     { 
         if (!m_ourModel)
             throw std::runtime_error("Model Is Empty");

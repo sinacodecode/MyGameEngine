@@ -82,7 +82,6 @@ void Gui::objectsMenu(const Renderer& renderer)
         ImGui::Text("Window Pos: (%g, %g)", ImGui::GetWindowPos().x, ImGui::GetWindowPos().y);
 
         auto& objects = renderer.getScene()->getSceneObjects();
-        ImGui::Text("Full-width:");
         if (ImGui::BeginListBox("##listbox 2", ImVec2(-FLT_MIN, 5 * ImGui::GetTextLineHeightWithSpacing())))
         {
             for (int n = 0; n < objects.size(); n++)
@@ -110,7 +109,34 @@ void Gui::objectsMenu(const Renderer& renderer)
 
             ImGui::PushID(static_cast<int>(objects[j]->m_ID));
 
+            std::vector<const char*> shaderNamePreview{};
+            for (const auto& n : renderer.getScene()->getShaders())
+            {
+                shaderNamePreview.emplace_back(n->m_name.c_str());
+            }
+
+            static int selectedShaderIndex = 0;
+
             ImGui::Text(std::string(std::string("Model name: ") + objects[j]->m_name + '[' + std::to_string(objects[j]->m_ID) + ']').c_str());
+            if (!shaderNamePreview.empty())
+            {
+                if (ImGui::BeginCombo("combo 1", shaderNamePreview[selectedShaderIndex]))
+                {
+                    for (int n = 0; n < shaderNamePreview.size(); n++)
+                    {
+                        const bool is_selected = (selectedShaderIndex == n);
+                        if (ImGui::Selectable(shaderNamePreview[n], is_selected))
+                        {
+                            selectedShaderIndex = n;
+                            renderer.getScene()->getSceneObjects()[0]->getObjectModel().setShader(n);
+                        }
+                        // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+                        if (is_selected)
+                            ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+            }
             ImGui::DragFloat3("Position:##05", &objects[j]->m_pos.x);
             //ImGui::DragFloat3("rotation Axis:##03", &objects[j]->m_rotationAxis.x, 0.01F, 0.0F, 1.0F);
             //ImGui::DragFloat("Rotation##03", &objects[j]->m_rotation, 1.0F, -360.0F, 360.0F);
@@ -204,10 +230,6 @@ void Gui::lightsMenu(const Renderer& renderer)
                         ImGui::DragFloat("Y Rotation##03", &sl.rotationY, 1.0F, -360.0F, 360.0F);
                         ImGui::DragFloat("Z Rotation##03", &sl.rotationZ, 1.0F, -360.0F, 360.0F);
 
-                        std::cout << sl.rotationX << '\n';
-                        std::cout << sl.rotationY << '\n';
-                        std::cout << sl.rotationZ << '\n';
-                        std::cout << "---------------------" << '\n';
                         ImGui::ColorEdit3("Ambient Light Color:", &sl.color.ambient.x);
                         ImGui::ColorEdit3("diffuse Light Color:", &sl.color.diffuse.x);
                         ImGui::ColorEdit3("specular Light Color:", &sl.color.specular.x);

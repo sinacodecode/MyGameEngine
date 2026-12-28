@@ -81,12 +81,12 @@ int main()
 
     std::vector<std::unique_ptr<Shader>> shaders;
 
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/modelLoader.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/outLine.vs", "../../Resources/outLine.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleSharpness.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBox.vs", "../../Resources/skyBox.fs"));
-    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBoxReflection.vs", "../../Resources/skyBoxReflection.fs"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/modelLoader.fs", "default phong"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/outLine.vs", "../../Resources/outLine.fs", "outline"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/modelLoader.vs", "../../Resources/rgbaAlphaTransparent.fs", "default transparent"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/simpleVert.vs", "../../Resources/simpleSharpness.fs" , "sharpness"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBox.vs", "../../Resources/skyBox.fs", "skybox"));
+    shaders.emplace_back(std::make_unique<Shader>("../../Resources/skyBoxReflection.vs", "../../Resources/skyBoxReflection.fs", "reflective"));
 
     shaders[3]->use();
     shaders[3]->setInt("screenTexture", 0);
@@ -119,7 +119,7 @@ int main()
     lights.emplace_back(std::make_unique<Light::LightVariant>(dirlight));
     lights.emplace_back(std::make_unique<Light::LightVariant>(spotlight));
 
-    std::unique_ptr<Scene> mainScene{ std::make_unique<Scene>(Rendering::camera, std::move(objects), std::move(lights)) };
+    std::unique_ptr<Scene> mainScene{ std::make_unique<Scene>(Rendering::camera, std::move(objects), std::move(lights), std::move(shaders)) };
     mainScene->m_pointLightCount = 4;
 
     Gui gui{window};
@@ -129,9 +129,9 @@ int main()
     auto quad{ Geometry::init(Primitives::quad, {2,2})};
     auto sky{ Geometry::init(Primitives::skyBox,{3}) };
 
-    shaders[0]->use();
-    shaders[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
-    shaders[5]->setInt("skybox", 0);
+    renderer.getScene()->getShaders()[0]->use();
+    renderer.getScene()->getShaders()[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
+    renderer.getScene()->getShaders()[5]->setInt("skybox", 0);
 
     std::vector<std::string> faces
     {
@@ -146,9 +146,9 @@ int main()
 
 
 
-    //auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
+    auto fb1 = std::make_unique<FrameBuffer::FrameBuffer>();
 
-    //fb1->init();
+    fb1->init();
     glDisable(GL_STENCIL_TEST);
     while (!glfwWindowShouldClose(window))
     {
@@ -165,7 +165,7 @@ int main()
 
         InputFunctions::processInput(window);
 
-        //glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
+        glBindFramebuffer(GL_FRAMEBUFFER, fb1->getID());
 
         glClearColor(0.5F, 0.5F, 0.5F, 1.0F);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -175,8 +175,8 @@ int main()
         gui.renderScene(renderer);
 
         renderer.render();
-        shaders[5]->use();
-        shaders[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
+        renderer.getScene()->getShaders()[5]->use();
+        renderer.getScene()->getShaders()[5]->setVec3("cameraPos", renderer.getScene()->getSceneCamera().Position);
 
 
         glEnable(GL_DEPTH_TEST);
@@ -186,10 +186,10 @@ int main()
         const glm::mat4 cameraView =
             renderer.getScene()->getSceneCamera().GetViewMatrix();
         const glm::mat4 skyView = glm::mat4(glm::mat3(cameraView));
-        shaders[4]->use();
+        renderer.getScene()->getShaders()[4]->use();
         //renderer.setViewMat(glm::mat4(glm::mat3(renderer.getScene()->getSceneCamera().GetViewMatrix()))); // remove translation from the view matrix
-        shaders[4]->setMat4("view", skyView);
-        shaders[4]->setMat4("projection", renderer.getProjectionMat());
+        renderer.getScene()->getShaders()[4]->setMat4("view", skyView);
+        renderer.getScene()->getShaders()[4]->setMat4("projection", renderer.getProjectionMat());
 
         // skybox cube
         glBindVertexArray(*sky);
@@ -206,10 +206,10 @@ int main()
         glDisable(GL_STENCIL_TEST);
         glDisable(GL_DEPTH_TEST);
 
-        //shaders[3]->use();
-        //glBindVertexArray(*quad);
-        //glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());
-        //glDrawArrays(GL_TRIANGLES, 0, 6);
+        renderer.getScene()->getShaders()[3]->use();
+        glBindVertexArray(*quad);
+        glBindTexture(GL_TEXTURE_2D, fb1->getTexAttachment());
+        glDrawArrays(GL_TRIANGLES, 0, 6);
 
         gui.renderWindow();
 
