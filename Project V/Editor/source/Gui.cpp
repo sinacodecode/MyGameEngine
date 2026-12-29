@@ -50,7 +50,7 @@ void Gui::renderWindow()
 void Gui::objectsMenu(const Renderer& renderer)
 {
 
-    static int item_selected_idx = 0;
+    static int item_selected_idx = -1;
     static bool item_highlight = false;
     static const char* modelTypes[32]{"Object"};
     int item_highlighted_idx = -1;
@@ -89,13 +89,22 @@ void Gui::objectsMenu(const Renderer& renderer)
                 bool is_selected = (item_selected_idx == n);
                 ImGuiSelectableFlags flags = (item_highlighted_idx == n) ? ImGuiSelectableFlags_Highlight : 0;
                 if (ImGui::Selectable(objects[n]->m_name.c_str(), is_selected, flags))
-                    item_selected_idx = n;
-
-                if (is_selected)
                 {
-                    ImGui::SetItemDefaultFocus();
-                    Rendering::selectedObject = item_selected_idx;
+                    if (is_selected)
+                    {
+                        ImGui::SetItemDefaultFocus();
+
+                        item_selected_idx = -1;
+                        Rendering::selectedObject = -1;
+                    }
+                    else
+                    {
+                        item_selected_idx = n;
+                        Rendering::selectedObject = n;
+                    }
                 }
+                if (is_selected)
+                    ImGui::SetItemDefaultFocus();
 
                 ImGui::Separator();
                 ImGui::PopID();
@@ -154,6 +163,11 @@ void Gui::objectsMenu(const Renderer& renderer)
             if (remove)
             {
                 renderer.getScene()->removeObjectAt(j);
+                if (renderer.getScene()->getSceneObjects().empty())
+                {                    
+                    ImGui::PopID();
+                    break;
+                }
                 break;
             }
 

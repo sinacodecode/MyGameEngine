@@ -9,8 +9,8 @@
 class Scene
 {
 public:
-	Scene(Camera& camera, std::vector<std::unique_ptr<Object>> objects, std::vector< std::unique_ptr<Light::LightVariant>> lights, std::vector<std::unique_ptr<Shader>> shaders)
-		:m_camera{ camera }, m_objects{ std::move(objects) }, m_lights{ std::move(lights) }, m_shaders{ std::move(shaders) }
+	Scene(Camera& camera, std::vector<std::unique_ptr<Object>> objects, std::vector< std::unique_ptr<Light::LightVariant>> lights, std::vector<std::unique_ptr<Shader>> shaders, std::vector<GLuint> cubeMaps)
+		:m_camera{ camera }, m_objects{ std::move(objects) }, m_lights{ std::move(lights) }, m_shaders{ std::move(shaders) }, m_cubeMaps{ cubeMaps }
 	{
 	}
 	Scene(Scene&) = delete;
@@ -51,6 +51,17 @@ public:
 			m_shaders.pop_back();
 	}
 
+	void pushCubeMap(GLuint cubemap)
+	{
+		m_cubeMaps.emplace_back(cubemap);
+	}
+
+	void popCubeMap()
+	{
+		if (!m_cubeMaps.empty())
+			m_cubeMaps.pop_back();
+	}
+
 	void removeShaderAt(size_t index)
 	{
 		if (index < m_shaders.size())
@@ -78,6 +89,11 @@ public:
 		return m_shaders;
 	}
 
+	const std::vector<GLuint>& getCubeMaps() const
+	{
+		return m_cubeMaps;
+	}
+
 	int m_nextID{};
 	int m_pointLightCount{};
 	std::vector< std::unique_ptr<Object>>& getSceneObjects() { return m_objects; }
@@ -87,6 +103,7 @@ private:
 	std::vector<std::unique_ptr<Object>> m_objects{};
 	std::vector<std::unique_ptr<Light::LightVariant>> m_lights{};
 	std::vector<std::unique_ptr<Shader>> m_shaders{};
+	std::vector<GLuint> m_cubeMaps{};
 	Camera& m_camera;
 
 };

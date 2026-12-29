@@ -9,7 +9,7 @@
 
 namespace CubeMap
 {
-	std::unique_ptr<GLuint> makeCubeMap(std::vector<std::string> textures_faces)
+	GLuint makeCubeMap(std::vector<std::string> textures_faces)
 	{
 		GLuint textureID;
 		glGenTextures(1, &textureID);
@@ -43,7 +43,7 @@ namespace CubeMap
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
 
-		return std::make_unique<GLuint>(textureID);
+		return textureID;
 	}
 
 };

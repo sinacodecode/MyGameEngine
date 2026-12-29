@@ -47,6 +47,7 @@ private:
 	void updateScene();
 	void clearBuffers();
 	void renderOpaqueObjects();
+	void renderSkyBox();
 	void renderTransparentObjects();
 	void renderOutlinedObject();
 	std::unique_ptr<Scene> m_scene;

@@ -3,6 +3,9 @@
 #include <variant>
 #include <map>
 
+#include <Renderer/Geometry.h>
+#include <Renderer/Primitives.h>
+
 //NEEDS REFACTORING !!!
 
 void Renderer::render()
@@ -16,8 +19,13 @@ void Renderer::render()
 
     updateScene();
     renderOpaqueObjects();
+    renderSkyBox();
     renderOutlinedObject();
     renderTransparentObjects();
+
+    glStencilMask(0xFF);
+    glDisable(GL_STENCIL_TEST);
+    glEnable(GL_DEPTH_TEST);
 }
 
 void Renderer::updateScene()
@@ -55,6 +63,11 @@ void Renderer::updateScene()
 void Renderer::renderOpaqueObjects()
 {
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_STENCIL_TEST);
+
+    glStencilFunc(GL_ALWAYS, 1, 0xFF);
+    glStencilMask(0xFF);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
     for (auto& object : m_scene->getSceneObjects())
     {
         if (object->m_isTransparent)
@@ -74,11 +87,6 @@ void Renderer::renderOpaqueObjects()
         Transformations::scale(model, glm::vec3(1.0f));
 
         bool selected = (Rendering::selectedObject >= 0 && Rendering::selectedObject < m_scene->getSceneObjects().size() && object == m_scene->getSceneObjects()[Rendering::selectedObject]);
-
-        if (selected)
-            glStencilFunc(GL_ALWAYS, 1, 0xFF);
-        else
-            glStencilFunc(GL_ALWAYS, 0, 0xFF);
 
         shader.setMat4("projection", m_projection);
         shader.setMat4("view", m_view);
@@ -116,14 +124,19 @@ void Renderer::renderOpaqueObjects()
 void Renderer::renderOutlinedObject()
 {
     glEnable(GL_STENCIL_TEST);
-    if (Rendering::selectedObject >= m_scene->getSceneObjects().size() && Rendering::selectedObject >= m_scene->getSceneObjects().size())
+
+    if (Rendering::selectedObject < 0 ||
+        Rendering::selectedObject >= m_scene->getSceneObjects().size())
+    {
         return;
+    }
     
     auto& selectedTransparent = m_scene->getSceneObjects()[Rendering::selectedObject];
 
     glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
     glStencilMask(0x00);
-    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
     
     //m_shaders[1]->use();
     m_scene->getShaders()[1]->use();
@@ -142,12 +155,16 @@ void Renderer::renderOutlinedObject()
     m_scene->getSceneObjects()[Rendering::selectedObject]->getObjectModel().Draw(*m_scene->getShaders()[1]);
 
     glStencilMask(0xFF);
+    glStencilFunc(GL_ALWAYS, 0, 0xFF);
     glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
 }
 
 void Renderer::renderTransparentObjects()
 {
     glEnable(GL_DEPTH_TEST);
+    glDisable(GL_STENCIL_TEST);
+
     std::vector<Object*> transparentObjects{};
     for (auto& object : m_scene->getSceneObjects())
     {
@@ -183,11 +200,6 @@ void Renderer::renderTransparentObjects()
 
         bool selected = (Rendering::selectedObject >= 0 && Rendering::selectedObject < transparentObjects.size() && object == m_scene->getSceneObjects()[Rendering::selectedObject].get());
 
-        if (selected)
-            glStencilFunc(GL_ALWAYS, 1, 0xFF);
-        else
-            glStencilFunc(GL_ALWAYS, 0, 0xFF);
-
         shader.setMat4("projection", m_projection);
         shader.setMat4("view", m_view);
         shader.setMat4("model", model);
@@ -220,9 +232,39 @@ void Renderer::renderTransparentObjects()
     }
 }
 
+void Renderer::renderSkyBox()
+{
+
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_STENCIL_TEST);
+    const glm::mat4 cameraView =
+        getScene()->getSceneCamera().GetViewMatrix();
+    const glm::mat4 skyView = glm::mat4(glm::mat3(cameraView));
+    getScene()->getShaders()[4]->use();
+    getScene()->getShaders()[4]->setMat4("view", skyView);
+    getScene()->getShaders()[4]->setMat4("projection", m_projection);
+
+    auto sky{ Geometry::init(Primitives::skyBox,{3}) };
+
+    glBindVertexArray(*sky);
+    glActiveTexture(GL_TEXTURE0);
+    if (m_scene->getCubeMaps().empty())
+        return;
+    glBindTexture(GL_TEXTURE_CUBE_MAP, m_scene->getCubeMaps()[0]);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+    glBindVertexArray(0);
+    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS);
+    glDisable(GL_DEPTH_TEST);
+}
+
 void Renderer::clearBuffers()
 {
     glStencilFunc(GL_ALWAYS, 1, 0xFF);
     glStencilMask(0xFF);
+
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 }
 
