@@ -124,7 +124,7 @@ int main()
 
     Gui gui{window};
 
-    Renderer renderer{ std::move(mainScene), shaders };
+    Renderer renderer{ std::move(mainScene)};
 
     auto quad{ Geometry::init(Primitives::quad, {2,2})};
     auto sky{ Geometry::init(Primitives::skyBox,{3}) };

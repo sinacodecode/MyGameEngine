@@ -61,15 +61,14 @@ void Gui::objectsMenu(const Renderer& renderer)
     for (const auto& Object : renderer.getScene()->getSceneObjects())
     {
         auto x = Object->m_ID;
-        if (i >= 32) break; // Prevent array overflow
+        if (i >= 32) break;
 
-        // 2. Call std::to_chars by passing the buffer bounds
         auto [ptr, ec] = std::to_chars(currentBufferPos, currentBufferPos + 15, Object->m_ID);
 
         if (ec == std::errc{}) {
-            *ptr = '\0'; // 3. Manually null-terminate for const char* compatibility
+            *ptr = '\0';
             modelTypes[i] = currentBufferPos;
-            currentBufferPos = ptr + 1; // Move pointer past the null terminator
+            currentBufferPos = ptr + 1;
         }
 
         i++;
@@ -104,33 +103,35 @@ void Gui::objectsMenu(const Renderer& renderer)
             ImGui::EndListBox();
         }
 
+        std::vector<const char*> shaderNamePreview{};
+        for (const auto& n : renderer.getScene()->getShaders())
+        {
+            shaderNamePreview.emplace_back(n->m_name.c_str());
+        }
+
         for (size_t j = 0; j < objects.size(); j++)
         {
 
             ImGui::PushID(static_cast<int>(objects[j]->m_ID));
 
-            std::vector<const char*> shaderNamePreview{};
-            for (const auto& n : renderer.getScene()->getShaders())
-            {
-                shaderNamePreview.emplace_back(n->m_name.c_str());
-            }
-
-            static int selectedShaderIndex = 0;
-
             ImGui::Text(std::string(std::string("Model name: ") + objects[j]->m_name + '[' + std::to_string(objects[j]->m_ID) + ']').c_str());
             if (!shaderNamePreview.empty())
             {
-                if (ImGui::BeginCombo("combo 1", shaderNamePreview[selectedShaderIndex]))
+
+                int selectedShaderIndex = renderer.getScene()->getSceneObjects()[j]->getObjectModel().getShader();
+
+                if (ImGui::BeginCombo("Shader", shaderNamePreview[selectedShaderIndex]))
                 {
                     for (int n = 0; n < shaderNamePreview.size(); n++)
                     {
                         const bool is_selected = (selectedShaderIndex == n);
                         if (ImGui::Selectable(shaderNamePreview[n], is_selected))
                         {
+                            
+                            renderer.getScene()->getSceneObjects()[j]->getObjectModel().setShader(n);
                             selectedShaderIndex = n;
-                            renderer.getScene()->getSceneObjects()[0]->getObjectModel().setShader(n);
                         }
-                        // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+
                         if (is_selected)
                             ImGui::SetItemDefaultFocus();
                     }
@@ -144,8 +145,6 @@ void Gui::objectsMenu(const Renderer& renderer)
             ImGui::DragFloat("Y Rotation##05", &objects[j]->m_rotationY, 1.0F, -360.0F, 360.0F);
             ImGui::DragFloat("Z Rotation##05", &objects[j]->m_rotationZ, 1.0F, -360.0F, 360.0F);
 
-
-
             ImGui::SameLine();
 
             bool remove = ImGui::Button("Remove");
@@ -155,6 +154,7 @@ void Gui::objectsMenu(const Renderer& renderer)
             if (remove)
             {
                 renderer.getScene()->removeObjectAt(j);
+                break;
             }
 
             ImGui::PopID();

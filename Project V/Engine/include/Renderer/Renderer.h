@@ -14,8 +14,8 @@ public:
 	Renderer(Renderer&&) = default;
 	Renderer& operator = (Renderer&&) = default;
 
-	Renderer(std::unique_ptr<Scene> scene, std::vector<std::unique_ptr<Shader>>& shaders)
-		:m_scene { std::move(scene) }, m_shaders{ shaders }
+	Renderer(std::unique_ptr<Scene> scene)
+		:m_scene { std::move(scene) }
 	{
 		
 	}
@@ -50,7 +50,7 @@ private:
 	void renderTransparentObjects();
 	void renderOutlinedObject();
 	std::unique_ptr<Scene> m_scene;
-	std::vector<std::unique_ptr<Shader>>& m_shaders;
+	//std::vector<std::unique_ptr<Shader>>& m_shaders;
 
 	glm::mat4 m_projection{ glm::mat4(1.0F) };
 	glm::mat4 m_view{ glm::mat4(1.0F) };
